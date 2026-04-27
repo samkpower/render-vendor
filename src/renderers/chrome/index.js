@@ -6,7 +6,10 @@ import Renderer from '../../renderer';
 
 const { isString } = _;
 
-const DEFAULT_BOOT_OPTIONS = {}; // use puppeteer defaults, https://github.com/GoogleChrome/puppeteer/blob/master/docs/api.md#puppeteerlaunchoptions
+const DEFAULT_BOOT_OPTIONS = {
+  executablePath: '/usr/bin/chromium',
+  args: ['--no-sandbox', '--disable-setuid-sandbox']
+};
 
 export class ChromeRenderer extends Renderer {
   static get DEFAULT_BOOT_OPTIONS() {
@@ -129,8 +132,7 @@ export class ChromeRenderer extends Renderer {
         await page._chromePage.waitForNavigation(waitForNavigation);
       } else {
         await page._chromePage.waitForNavigation({
-          waitUntil: 'networkidle',
-          networkIdleInflight: 0,
+          waitUntil: 'networkidle0',
           timeout: 0
         });
       }
@@ -145,7 +147,7 @@ export class ChromeRenderer extends Renderer {
         let { emulateMedia } = options;
 
         if (emulateMedia !== null && emulateMedia !== undefined) {
-          await page._chromePage.emulateMedia(emulateMedia);
+          await page._chromePage.emulateMediaType(emulateMedia);
           delete options.emulateMedia;
         }
 
